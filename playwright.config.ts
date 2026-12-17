@@ -15,6 +15,10 @@ export default defineConfig<ConfigOptions>({
     trace: 'on-first-retry',
     nuxt: {
       rootDir: fileURLToPath(new URL('.', import.meta.url)),
+      // AI modified: parallel test builds must not publish to the same deployment cache.
+      nuxtConfig: {
+        skewProtection: { bundleAssets: false },
+      },
     },
   },
   projects: [

@@ -1,58 +1,183 @@
-// https://nuxt.com/docs/api/configuration/nuxt-config
+import process from 'node:process'
 import tailwindcss from '@tailwindcss/vite'
 
+const siteName = process.env.NUXT_PUBLIC_SITE_NAME || 'Gnuxter'
+const siteUrl = process.env.NUXT_PUBLIC_SITE_URL || 'http://localhost:3000'
+const baseURL = process.env.NUXT_APP_BASE_URL || '/'
+const description = '轻量、克制的 Nuxt 4 起始模板'
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
+  // AI modified: include the Node-based tests and Playwright fixtures in type checking.
+  typescript: {
+    nodeTsConfig: {
+      include: [
+        '../test/unit/**/*.ts',
+        '../test/e2e/**/*.ts',
+        '../tests/**/*.ts',
+        '../playwright.config.ts',
+      ],
+    },
+  },
+  app: {
+    pageTransition: { name: 'page', mode: 'out-in' },
+  },
   devtools: { enabled: true },
+  css: ['~/assets/css/main.css'],
 
   modules: [
     '@nuxt/a11y',
-    '@nuxt/eslint',
-    '@vite-pwa/nuxt',
-    '@vercel/analytics',
-    '@vercel/speed-insights',
-    '@nuxt/test-utils',
-    '@formkit/auto-animate',
-    '@pinia/nuxt',
-    '@nuxtjs/i18n',
     '@nuxt/icon',
-    // AI modified: share visual, composable, and SEO capabilities with gnuxter-lite.
     '@nuxt/image',
+    '@nuxt/eslint',
     '@nuxtjs/color-mode',
     '@vueuse/nuxt',
-    // AI modified: expose Vee Validate v5 through Nuxt auto-imports.
-    '@vee-validate/nuxt',
-    '@nuxt/scripts',
     '@nuxt/fonts',
-    'workflow',
+    '@pinia/nuxt',
+    '@nuxtjs/i18n',
     '@nuxtjs/seo',
-    'nuxt-security',
-    '@nuxtjs/device',
+    '@nuxt/test-utils',
+    '@nuxt/scripts',
     '@nuxt/hints',
+    '@ui-sdk/vue',
+    '@vite-pwa/nuxt',
+    '@vee-validate/nuxt',
+    '@nuxtjs/device',
+    // AI modified: local and self-hosted builds have no Vercel telemetry endpoints.
+    ...(process.env.VERCEL
+      ? ['@vercel/speed-insights']
+      : []),
+    'workflow',
+    'nuxt-security',
   ],
-
-  // AI modified: keep Nuxt globals while Antfu owns the shared JS, TS, and Vue rules.
-  eslint: {
-    config: {
-      standalone: false,
+  // AI modified: keep both helpers while the typed Vue plugin registers v-auto-animate.
+  imports: {
+    presets: [
+      {
+        from: '@formkit/auto-animate',
+        imports: ['autoAnimate'],
+      },
+      {
+        from: '@formkit/auto-animate/vue',
+        imports: ['useAutoAnimate'],
+      },
+    ],
+  },
+  scripts: {
+    registry: {
+      vercelAnalytics: Boolean(process.env.VERCEL),
     },
   },
-
-  // ─── CSS ────────────────────────────────────────────────────────────────────
-  css: ['~/assets/css/main.css'],
-
-  // ─── Vite ────────────────────────────────────────────────────────────────────
-  vite: {
-    plugins: [tailwindcss()],
+  appConfig: { repoUrl: 'https://github.com/guoxk-me/gnuxter' },
+  runtimeConfig: {
+    public: {
+      umamiWebsiteId: '',
+      umamiHostUrl: '',
+      umamiScriptUrl: '',
+    },
   },
-
-  // AI modified: align Nuxt Color Mode with the existing Tailwind `.dark` theme tokens.
-  colorMode: {
-    classSuffix: '',
-    preference: 'system',
-    fallback: 'light',
+  site: {
+    url: siteUrl,
+    name: siteName,
+    description,
+    defaultLocale: 'zh-CN',
   },
-
+  robots: {
+    // AI modified: only the origin root can publish crawler rules.
+    robotsTxt: baseURL === '/',
+    disallow: ['/api/health', '/api/pageview'],
+  },
+  seo: {
+    // AI modified: visitor names that differ in case identify different greetings.
+    canonicalLowercase: false,
+  },
+  sitemap: {
+    zeroRuntime: true,
+    // AI modified: the homepage is the only indexable page in each language.
+    urls: ['/'],
+    exclude: ['/hi/**', '/en/hi/**'],
+  },
+  ogImage: {
+    defaults: { width: 1200, height: 630 },
+  },
+  // This SSR template publishes its live catalog without a prerendered full-text export.
+  aiReady: { llmsFullTxt: false },
+  hooks: {
+    'ai-ready:llms-txt': function ({ sections }) {
+      // AI modified: the default resources section assumes a local robots.txt.
+      if (baseURL === '/')
+        return
+      const resources = sections?.find(section => section.title === 'LLM Resources')
+      if (resources) {
+        resources.title = 'Site resources'
+        resources.links = [
+          { title: 'sitemap_index.xml', href: new URL(`${baseURL.replace(/\/$/, '')}/sitemap_index.xml`, siteUrl).href },
+        ]
+      }
+    },
+  },
+  skewProtection: { serviceWorker: false },
+  pwa: {
+    registerType: 'prompt',
+    includeAssets: ['offline.htm', 'favicon.svg'],
+    manifest: {
+      name: siteName,
+      short_name: siteName,
+      description,
+      lang: 'zh-CN',
+      // AI modified: resolve launch and icon URLs relative to the installed manifest.
+      start_url: './',
+      display: 'standalone',
+      theme_color: '#ffffff',
+      background_color: '#ffffff',
+      icons: [
+        { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
+        { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png' },
+        {
+          src: 'maskable-icon-512x512.png',
+          sizes: '512x512',
+          type: 'image/png',
+          purpose: 'maskable',
+        },
+      ],
+    },
+    generateSW: {
+      // Keep live SSR responses and use the offline document only when navigation fails.
+      navigateFallback: null,
+      // The offline document uses system fonts; keep the server's OG font out of its cache.
+      globPatterns: ['_nuxt/**/*.{js,css}', '*.png', '*.ico'],
+      runtimeCaching: [
+        {
+          urlPattern: ({ sameOrigin, url, request }) => {
+            if (!sameOrigin || request.mode !== 'navigate')
+              return false
+            // AI modified: match routes relative to the deployed worker's directory.
+            const scopePath = new URL('.', globalThis.location.href).pathname
+            if (!url.pathname.startsWith(scopePath))
+              return false
+            const pagePath = url.pathname.slice(scopePath.length)
+            if (/^(?:en\/)?hi\//.test(pagePath))
+              return true
+            return !/^(?:api|_og|_nuxt|_ipx|_i18n|_fonts)(?:\/|$)/.test(pagePath)
+              && !/\.(?:txt|xml|json|webmanifest|js|css|png|ico|woff2?)$/i.test(pagePath)
+          },
+          handler: 'NetworkOnly',
+          options: {
+            precacheFallback: { fallbackURL: 'offline.htm' },
+          },
+        },
+      ],
+    },
+    client: { installPrompt: true },
+    devOptions: { enabled: false },
+  },
+  routeRules: {
+    // AI modified: preview crawlers need the HTML even when search indexing is disabled.
+    '/hi/**': { robots: 'noindex, follow' },
+    '/en/hi/**': { robots: 'noindex, follow' },
+    '/api/**': {
+      headers: { 'Cache-Control': 'no-store' },
+    },
+  },
   // AI modified: prefix generic form components to avoid collisions in product code.
   veeValidate: {
     autoImports: true,
@@ -64,163 +189,9 @@ export default defineNuxtConfig({
     },
   },
 
-  // AI modified: provide an installable, SSR-safe PWA without caching dynamic navigations.
-  pwa: {
-    registerType: 'prompt',
-    registerWebManifestInRouteRules: true,
-    includeAssets: [
-      'favicon.ico',
-      'favicon.svg',
-      'apple-touch-icon-180x180.png',
-    ],
-    manifest: {
-      id: '/',
-      name: 'Gnuxter',
-      short_name: 'Gnuxter',
-      description: 'A universal Nuxt 4 starter template with i18n, SEO, and more.',
-      lang: 'zh-CN',
-      start_url: '/',
-      scope: '/',
-      display: 'standalone',
-      background_color: '#ffffff',
-      theme_color: '#18181b',
-      icons: [
-        {
-          src: '/pwa-192x192.png',
-          sizes: '192x192',
-          type: 'image/png',
-        },
-        {
-          src: '/pwa-512x512.png',
-          sizes: '512x512',
-          type: 'image/png',
-          purpose: 'any',
-        },
-        {
-          src: '/maskable-icon-512x512.png',
-          sizes: '512x512',
-          type: 'image/png',
-          purpose: 'maskable',
-        },
-      ],
-    },
-    workbox: {
-      cleanupOutdatedCaches: true,
-      globPatterns: ['**/*.{css,js,mjs,ico,png,svg}'],
-      navigateFallback: null,
-    },
-  },
-
-  app: {
-    head: {
-      link: [
-        { rel: 'icon', href: '/favicon.ico', sizes: '48x48' },
-        { rel: 'icon', href: '/favicon.svg', sizes: 'any', type: 'image/svg+xml' },
-        { rel: 'apple-touch-icon', href: '/apple-touch-icon-180x180.png' },
-      ],
-      meta: [
-        { name: 'theme-color', content: '#18181b' },
-      ],
-    },
-  },
-
-  // ─── Site metadata (used by SEO suite) ──────────────────────────────────────
-  site: {
-    url: 'http://localhost:3000',
-    name: 'Gnuxter',
-    description: 'A universal Nuxt 4 starter template with i18n, SEO, and more.',
-    defaultLocale: 'zh',
-  },
-
-  // ─── i18n ────────────────────────────────────────────────────────────────────
-  i18n: {
-    strategy: 'prefix_except_default',
-    defaultLocale: 'zh',
-    locales: [
-      { code: 'zh', language: 'zh-CN', name: '中文', file: 'zh.json' },
-      { code: 'en', language: 'en-US', name: 'English', file: 'en.json' },
-    ],
-    langDir: 'locales/',
-    detectBrowserLanguage: {
-      useCookie: true,
-      cookieKey: 'i18n_redirected',
-      redirectOn: 'root',
-    },
-  },
-
-  // ─── Fonts ───────────────────────────────────────────────────────────────────
-  fonts: {
-    // AI modified: load the display and body families specified by the Pen prototype.
-    families: [
-      { name: 'Merriweather', provider: 'google' },
-      { name: 'Playfair Display', provider: 'google' },
-      { name: 'Roboto Mono', provider: 'google' },
-      { name: 'Work Sans', provider: 'google' },
-      { name: 'Noto Sans SC', provider: 'google' },
-    ],
-  },
-
-  // ─── Icons ───────────────────────────────────────────────────────────────────
-  icon: {
-    serverBundle: {
-      collections: ['lucide'],
-    },
-    clientBundle: {
-      icons: [
-        'lucide:arrow-right',
-        'lucide:arrow-up-right',
-        'lucide:bot',
-        'lucide:check',
-        'lucide:chevron-right',
-        'lucide:eye',
-        'lucide:eye-off',
-        'lucide:github',
-        'lucide:image',
-        'lucide:languages',
-        'lucide:layers',
-        'lucide:lock-keyhole',
-        'lucide:map',
-        'lucide:moon',
-        'lucide:plus',
-        'lucide:refresh-cw',
-        'lucide:scan-search',
-        'lucide:shield-check',
-        'lucide:sparkles',
-        'lucide:sun',
-        'lucide:sun-moon',
-        'lucide:user-round',
-        'lucide:x',
-      ],
-      scan: false,
-      includeCustomCollections: false,
-      sizeLimitKb: 256,
-    },
-  },
-
-  // ─── OG Image ────────────────────────────────────────────────────────────────
-  ogImage: {
-    enabled: true,
-  },
-
-  // ─── Sitemap ─────────────────────────────────────────────────────────────────
-  sitemap: {
-    strictNuxtContentPaths: false,
-  },
-
-  // ─── Robots ──────────────────────────────────────────────────────────────────
-  robots: {
-    disallow: ['/api/', '/_nuxt/'],
-  },
-
-  // ─── Schema.org ──────────────────────────────────────────────────────────────
   schemaOrg: {
-    identity: {
-      type: 'Organization',
-      name: 'Gnuxter',
-      url: 'http://localhost:3000',
-    },
+    identity: { type: 'Organization', name: siteName, url: siteUrl },
   },
-
   // ─── Security headers & CSP ──────────────────────────────────────────────────
   security: {
     // AI modified: keep the frontend baseline limited to browser headers and CSP.
@@ -238,7 +209,13 @@ export default defineNuxtConfig({
         'manifest-src': ['\'self\''],
         'media-src': ['\'self\'', 'https:', 'blob:'],
         'object-src': ['\'none\''],
-        'script-src': ['\'self\'', 'https:', '\'unsafe-inline\'', '\'strict-dynamic\'', '\'nonce-{{nonce}}\''],
+        'script-src': [
+          '\'self\'',
+          'https:',
+          '\'unsafe-inline\'',
+          '\'strict-dynamic\'',
+          '\'nonce-{{nonce}}\'',
+        ],
         'script-src-attr': ['\'none\''],
         'style-src': ['\'self\'', 'https:', '\'unsafe-inline\''],
         'upgrade-insecure-requests': true,
@@ -260,14 +237,71 @@ export default defineNuxtConfig({
     sri: true,
   },
 
-  // ─── Link Checker ────────────────────────────────────────────────────────────
-  linkChecker: {
-    enabled: false, // enable during build/CI only
+  linkChecker: { enabled: false },
+  a11y: { logIssues: true },
+  uiSdk: { prefix: 'Sdk' },
+  fonts: {
+    // OG rendering also runs on servers without installed Chinese fonts.
+    families: [
+      {
+        name: 'Noto Sans SC',
+        src: 'https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-sc@5.2.5/files/noto-sans-sc-chinese-simplified-400-normal.woff2',
+        global: true,
+        // AI modified: only the server-side share image uses this font.
+        preload: false,
+        weights: [400],
+        styles: ['normal'],
+      },
+    ],
+    defaults: {
+      styles: ['normal'],
+      subsets: ['latin'],
+    },
   },
 
-  // ─── A11y ────────────────────────────────────────────────────────────────────
-  a11y: {
-    // AI modified: retain browser feedback through the module's supported option.
-    logIssues: true,
+  eslint: {
+    config: {
+      standalone: false,
+    },
+  },
+
+  colorMode: {
+    classSuffix: '',
+    preference: 'system',
+    fallback: 'light',
+  },
+
+  icon: {
+    serverBundle: 'local',
+  },
+
+  i18n: {
+    // AI modified: Nitro renders share cards with the same locale as a direct visit.
+    experimental: { localeDetector: './locale-detector.ts' },
+    strategy: 'prefix_except_default',
+    defaultLocale: 'zh',
+    langDir: 'locales',
+    vueI18n: './i18n.config.ts',
+    locales: [
+      {
+        code: 'zh',
+        language: 'zh-CN',
+        name: '中文',
+        file: 'zh.yaml',
+      },
+      {
+        code: 'en',
+        language: 'en-US',
+        name: 'English',
+        file: 'en.yaml',
+      },
+    ],
+    detectBrowserLanguage: false,
+  },
+
+  vite: {
+    plugins: [
+      tailwindcss(),
+    ],
   },
 })

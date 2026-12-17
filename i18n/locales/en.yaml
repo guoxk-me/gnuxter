@@ -1,0 +1,53 @@
+app:
+  description: An opinionated, lightweight Nuxt 4 starter.
+nav:
+  install: Install app
+  skipToContent: Skip to content
+  label: Page navigation
+  home: Home
+controls:
+  theme: Choose appearance
+  language: Choose language
+theme:
+  system: System
+  light: Light
+  dark: Dark
+intro:
+  name: What's your name?
+  go: Go
+  clear: Clear name
+pageview:
+  summary: '1 visit | {count} visits'
+  started: 'server started {time}'
+  loading: Loading visit count
+  unavailable: Visit count unavailable
+hi:
+  shareLabel: Share link
+  copyLink: Copy link
+  copied: Copied
+  copiedToast: Share link copied
+  copyFailed: Copy failed. Please copy the link manually.
+  greeting: 'Hi, {name}!'
+  description: Good to see you here.
+  history: Previous names
+  clearHistory: Clear
+  switchPlaceholder: Try another name...
+  switchAction: Switch
+  back: Back
+error:
+  notFound: Page not found
+  generic: This page is unavailable
+  backHome: Back home
+toast:
+  close: Close notification
+  loading: Loading
+pwa:
+  updateTitle: Update available
+  updateDescription: Reload to apply the latest version.
+  reload: Reload
+  offlineReady: Offline resources are ready.
+agent:
+  title: Confirm action
+  question: 'Allow the assistant to perform this action? {action}'
+  allow: Allow
+  cancel: Cancel

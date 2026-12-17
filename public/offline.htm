@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>离线 · Gnuxter</title>
+  <style>
+    /* AI modified: keep the fallback independent of cached fonts and app styles. */
+    :root {
+      color-scheme: light;
+      font: 16px system-ui, sans-serif;
+      background: oklch(100% 0 0);
+      color: oklch(21% 0.006 285.885);
+      --muted: oklch(49% 0.014 286);
+      --line: oklch(92% 0.004 286.32);
+      --primary: oklch(54.1% 0.281 293.009);
+      --hover: oklch(49.1% 0.27 292.581);
+      --on-primary: oklch(100% 0 0);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        background: oklch(14.1% 0.005 285.823);
+        color: oklch(96.7% 0.001 286.375);
+        --muted: oklch(70.5% 0.015 286.067);
+        --line: oklch(25% 0.006 286);
+        --primary: oklch(70.2% 0.183 293.541);
+        --hover: oklch(81.1% 0.111 293.571);
+        --on-primary: oklch(14.1% 0.005 285.823);
+      }
+    }
+    body { min-height: 100dvh; display: grid; place-items: center; margin: 0; text-align: center; }
+    main { padding: 24px; }
+    h1 { margin: 16px 0; font-size: 24px; font-weight: 500; }
+    h1::after { content: ""; display: block; width: 32px; height: 1px; margin: 16px auto 0; background: var(--line); }
+    p { margin: 0; font-size: 14px; color: var(--muted); }
+    button { margin-top: 24px; padding: 0 12px; border: 0; border-radius: 6px; background: var(--primary); color: var(--on-primary); font: 500 14px/32px system-ui; cursor: pointer; }
+    button:hover { background: var(--hover); }
+    button:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+    @media (prefers-reduced-motion: no-preference) {
+      button { transition: background-color 150ms, scale 150ms; }
+      button:active { scale: 0.98; }
+    }
+  </style>
+</head>
+<body><main>
+  <!-- AI modified: keep the icon available at the original offline navigation URL. -->
+  <svg aria-hidden="true" width="40" height="40" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+    <rect x="1" y="1" width="62" height="62" rx="10" fill="#201d30" stroke="#51465f" />
+    <path d="M12 29 51 14 39 49 29 38 23 44 22 34Z" fill="#f4f4f6" />
+    <path d="m22 34 23-16-16 20-6 6Z" fill="#a78bfa" />
+  </svg>
+  <h1>当前处于离线状态</h1>
+  <p>连接网络后即可继续访问。</p>
+  <!-- AI modified: reloading the failed navigation preserves its query and fragment. -->
+  <button type="button" onclick="window.location.reload()">重新连接</button>
+</main></body>
+</html>
