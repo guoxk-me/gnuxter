@@ -97,6 +97,8 @@ export default defineNuxtConfig({
     exclude: ['/hi/**', '/en/hi/**'],
   },
   ogImage: {
+    // AI modified: protected previews cannot fetch their own fonts over HTTP.
+    bundleFonts: true,
     defaults: { width: 1200, height: 630 },
   },
   // This SSR template publishes its live catalog without a prerendered full-text export.

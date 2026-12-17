@@ -26,14 +26,16 @@ async function expectShareImage(html: string) {
 describe('starter SSR', async () => {
   // AI modified: the same suite can verify an actual subdirectory build.
   const base = (process.env.NUXT_APP_BASE_URL || '/').replace(/\/$/, '')
+  // AI modified: the prerendered sitemaps use the build environment's public origin.
+  const siteOrigin = new URL(process.env.NUXT_PUBLIC_SITE_URL || 'https://gnuxter.example.org').origin
   // AI modified: render a known test brand regardless of the developer's site settings.
   const siteName = 'SSR test site'
   await setup({
-    env: { NUXT_PUBLIC_SITE_NAME: siteName },
+    env: { NUXT_PUBLIC_SITE_NAME: siteName, NUXT_PUBLIC_SITE_URL: siteOrigin },
     nuxtConfig: {
       // AI modified: isolate test bundles from the production deployment cache.
       skewProtection: { bundleAssets: false },
-      site: { url: 'https://gnuxter.example.org', name: siteName },
+      site: { url: siteOrigin, name: siteName },
       runtimeConfig: {
         appSecret: randomBytes(32).toString('hex'),
       },
@@ -119,7 +121,7 @@ describe('starter SSR', async () => {
     // AI modified: prefix routing publishes one sitemap per locale.
     for (const language of ['zh-CN', 'en-US']) {
       const path = `${base}/__sitemap__/${language}.xml`
-      expect(sitemap).toContain(`https://gnuxter.example.org${path}`)
+      expect(sitemap).toContain(`${siteOrigin}${path}`)
       if (!base)
         expect(catalog).toContain(path)
       const pages = await $fetch<string>(path)
@@ -127,7 +129,7 @@ describe('starter SSR', async () => {
       const homePath = language === 'zh-CN'
         ? base || '/'
         : `${base}/en`
-      expect(pages.match(/<loc>[^<]*<\/loc>/g)).toEqual([`<loc>https://gnuxter.example.org${homePath}</loc>`])
+      expect(pages.match(/<loc>[^<]*<\/loc>/g)).toEqual([`<loc>${siteOrigin}${homePath}</loc>`])
     }
     if (base) {
       expect(catalog).toContain(`${base}/sitemap_index.xml`)
